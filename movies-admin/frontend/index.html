@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Movies Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="login-page" class="page active">
+    <div class="login-wrap">
+      <div class="login-logo">
+        <span class="logo-icon">▶</span>
+        <h1>Movies<span>Admin</span></h1>
+      </div>
+      <p class="login-sub">Панель управления библиотекой фильмов</p>
+      <form id="login-form" class="login-form" onsubmit="return false;">
+        <div class="field-group">
+          <label for="login-username">Логин</label>
+          <input type="text" id="login-username" placeholder="Введите логин" autocomplete="username"/>
+        </div>
+        <div class="field-group">
+          <label for="login-password">Пароль</label>
+          <input type="password" id="login-password" placeholder="Введите пароль" autocomplete="current-password"/>
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" id="login-btn" class="btn btn-primary btn-full">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-page" class="page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">▶</span>
+        <span>Movies<b>Admin</b></span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="movies">
+          <span class="nav-icon">🎬</span> Фильмы
+        </button>
+        <button class="nav-item" data-section="genres">
+          <span class="nav-icon">🏷️</span> Жанры
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="sidebar-username" class="sidebar-user"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Выйти</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- MOVIES SECTION -->
+      <section id="section-movies" class="content-section active">
+        <div class="section-header">
+          <div>
+            <h2>Фильмы</h2>
+            <p class="section-desc">Управление библиотекой фильмов</p>
+          </div>
+          <button class="btn btn-primary" onclick="openMovieModal()">+ Добавить фильм</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+          <input type="text" id="search-movies" placeholder="Поиск по названию…" class="filter-input" />
+          <select id="filter-genre" class="filter-select">
+            <option value="">Все жанры</option>
+          </select>
+          <div class="filter-year-group">
+            <input type="number" id="filter-year-from" placeholder="Год от" class="filter-input filter-year" min="1888" max="2099"/>
+            <span class="year-sep">—</span>
+            <input type="number" id="filter-year-to" placeholder="Год до" class="filter-input filter-year" min="1888" max="2099"/>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="applyMovieFilters()">Применить</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetMovieFilters()">Сбросить</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="movies-table">
+            <thead>
+              <tr>
+                <th>Постер</th>
+                <th>Название</th>
+                <th>Жанр</th>
+                <th>Год</th>
+                <th>Трейлер</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="movies-tbody">
+              <tr><td colspan="6" class="table-loading">Загрузка…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GENRES SECTION -->
+      <section id="section-genres" class="content-section">
+        <div class="section-header">
+          <div>
+            <h2>Жанры</h2>
+            <p class="section-desc">Управление жанрами фильмов</p>
+          </div>
+          <button class="btn btn-primary" onclick="openGenreModal()">+ Добавить жанр</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="genres-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Название</th>
+                <th>Описание</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="genres-tbody">
+              <tr><td colspan="4" class="table-loading">Загрузка…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- GENRE MODAL -->
+  <div id="genre-modal" class="modal-overlay hidden" onclick="closeGenreModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="genre-modal-title">Добавить жанр</h3>
+        <button class="modal-close" onclick="closeGenreModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Название <span class="req">*</span></label>
+          <input type="text" id="genre-name" placeholder="Например: Боевик"/>
+        </div>
+        <div class="field-group">
+          <label>Описание</label>
+          <textarea id="genre-desc" placeholder="Краткое описание жанра…" rows="3"></textarea>
+        </div>
+        <div id="genre-modal-error" class="form-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeGenreModal()">Отмена</button>
+        <button class="btn btn-primary" onclick="saveGenre()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOVIE MODAL -->
+  <div id="movie-modal" class="modal-overlay hidden" onclick="closeMovieModal(event)">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3 id="movie-modal-title">Добавить фильм</h3>
+        <button class="modal-close" onclick="closeMovieModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Название <span class="req">*</span></label>
+            <input type="text" id="movie-title" placeholder="Название фильма"/>
+          </div>
+          <div class="field-group">
+            <label>Год выпуска</label>
+            <input type="number" id="movie-year" placeholder="2024" min="1888" max="2099"/>
+          </div>
+          <div class="field-group">
+            <label>Жанр</label>
+            <select id="movie-genre">
+              <option value="">— Выберите жанр —</option>
+            </select>
+          </div>
+          <div class="field-group field-span2">
+            <label>Описание</label>
+            <textarea id="movie-desc" placeholder="Описание фильма…" rows="3"></textarea>
+          </div>
+          <div class="field-group">
+            <label>Постер (изображение)</label>
+            <div class="file-upload-area" id="poster-area">
+              <input type="file" id="movie-poster" accept="image/*" onchange="previewPoster(event)"/>
+              <div class="file-upload-hint" id="poster-hint">
+                <span>🖼️</span>
+                <span>Выбрать постер</span>
+              </div>
+              <img id="poster-preview" class="file-preview-img hidden" alt="Постер"/>
+            </div>
+            <p id="current-poster-note" class="file-current-note hidden"></p>
+          </div>
+          <div class="field-group">
+            <label>Трейлер (видеофайл)</label>
+            <div class="file-upload-area" id="trailer-area">
+              <input type="file" id="movie-trailer" accept="video/*" onchange="previewTrailer(event)"/>
+              <div class="file-upload-hint" id="trailer-hint">
+                <span>🎥</span>
+                <span>Выбрать трейлер</span>
+              </div>
+            </div>
+            <p id="current-trailer-note" class="file-current-note hidden"></p>
+            <video id="trailer-preview" class="trailer-preview hidden" controls></video>
+          </div>
+        </div>
+        <div id="movie-modal-error" class="form-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeMovieModal()">Отмена</button>
+        <button class="btn btn-primary" onclick="saveMovie()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
